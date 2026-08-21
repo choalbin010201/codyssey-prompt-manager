@@ -159,3 +159,49 @@ python main.py
 필수 기능은 Python 기본 문법만 사용하며 외부 라이브러리를 사용하지 않습니다.
 
 프로그램 실행 중에 추가한 데이터는 프로그램을 종료하면 초기화됩니다.
+
+## 테스트
+
+자동 테스트는 Python 기본 라이브러리인 `unittest`를 사용합니다.
+
+```bash
+python3 -m unittest -v
+```
+
+수동 테스트 항목과 예상 결과는 [TEST_CASES.md](TEST_CASES.md)에서 확인할 수 있습니다.
+
+## 프로젝트에서 사용한 Git 명령어
+
+| 명령어 | 사용 목적 |
+|---|---|
+| `git init` | 현재 폴더를 Git 저장소로 초기화 |
+| `git add` | 변경된 파일을 커밋 준비 영역에 추가 |
+| `git commit` | 변경 내용을 하나의 버전으로 기록 |
+| `git push` | 로컬 커밋을 GitHub에 업로드 |
+| `git pull` | GitHub의 변경 내용을 로컬로 가져오기 |
+| `git checkout` | 다른 브랜치로 이동하거나 새 브랜치 생성 |
+| `git clone` | 공개 원격 저장소를 로컬에 복제 |
+| `git merge` | 다른 브랜치의 변경 내용을 현재 브랜치에 병합 |
+
+## 브랜치 개발 기록
+
+프롬프트 목록 및 관리 기능은 `feature/prompt-list` 브랜치에서 개발했습니다.
+
+개발 완료 후 다음 순서로 `main` 브랜치에 병합했습니다.
+
+```bash
+git checkout main
+git merge --no-ff feature/prompt-list
+git push origin main
+```
+
+## 테스트 결과
+
+- 기본 프롬프트 3개 등록 확인
+- 프롬프트 추가 및 목록 출력 확인
+- 카테고리별 조회 확인
+- 키워드 검색 확인
+- 상세 보기 확인
+- 즐겨찾기 추가 및 해제 확인
+- 잘못된 입력 처리 확인
+- 자동 테스트 통과
