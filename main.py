@@ -72,7 +72,7 @@ def get_required_input(message):
 
 
 def get_available_categories():
-    """기본 카테고리와 사용자가 추가한 카테고리를 반환한다."""
+    """기본 카테고리와 사용자가 직접 추가한 카테고리를 반환한다."""
     categories = CATEGORIES.copy()
 
     for prompt in prompts:
@@ -169,34 +169,42 @@ def show_by_category():
     for index, category in enumerate(categories, start=1):
         print(f"{index}) {category}")
 
-    choice = input("선택: ").strip()
+    print("0) 메인 메뉴로 돌아가기")
 
-    if not choice.isdigit():
-        print("카테고리 번호는 숫자로 입력해주세요.")
+    while True:
+        choice = input("선택: ").strip()
+
+        if choice == "0":
+            print("메인 메뉴로 돌아갑니다.")
+            return
+
+        if not choice.isdigit():
+            print("카테고리 번호는 숫자로 입력해주세요.")
+            continue
+
+        category_number = int(choice)
+
+        if not 1 <= category_number <= len(categories):
+            print("존재하지 않는 카테고리 번호입니다.")
+            continue
+
+        selected_category = categories[category_number - 1]
+
+        results = [
+            (index, prompt)
+            for index, prompt in enumerate(prompts, start=1)
+            if prompt["category"] == selected_category
+        ]
+
+        print(f"\n[{selected_category}] 카테고리 프롬프트:")
+
+        if not results:
+            print("해당 카테고리에 등록된 프롬프트가 없습니다.")
+            return
+
+        print_prompt_list(results)
+        print(f"\n총 {len(results)}개의 프롬프트")
         return
-
-    category_number = int(choice)
-
-    if not 1 <= category_number <= len(categories):
-        print("존재하지 않는 카테고리 번호입니다.")
-        return
-
-    selected_category = categories[category_number - 1]
-
-    results = [
-        (index, prompt)
-        for index, prompt in enumerate(prompts, start=1)
-        if prompt["category"] == selected_category
-    ]
-
-    print(f"\n[{selected_category}] 카테고리 프롬프트:")
-
-    if not results:
-        print("해당 카테고리에 등록된 프롬프트가 없습니다.")
-        return
-
-    print_prompt_list(results)
-    print(f"\n총 {len(results)}개의 프롬프트")
 
 
 def search_prompt():
@@ -224,32 +232,41 @@ def search_prompt():
 
 
 def get_prompt_number(message):
-    """프롬프트 번호를 입력받고 유효한 번호인지 확인한다."""
+    """유효한 프롬프트 번호를 입력받는다."""
     if not prompts:
         print("저장된 프롬프트가 없습니다.")
         return None
 
-    value = input(message).strip()
+    while True:
+        value = input(f"{message} (0: 돌아가기): ").strip()
 
-    if not value.isdigit():
-        print("프롬프트 번호는 숫자로 입력해주세요.")
-        return None
+        if value == "0":
+            print("메인 메뉴로 돌아갑니다.")
+            return None
 
-    prompt_number = int(value)
+        if not value.isdigit():
+            print("프롬프트 번호는 숫자로 입력해주세요.")
+            continue
 
-    if not 1 <= prompt_number <= len(prompts):
-        print("존재하지 않는 프롬프트 번호입니다.")
-        return None
+        prompt_number = int(value)
 
-    return prompt_number
+        if not 1 <= prompt_number <= len(prompts):
+            print("존재하지 않는 프롬프트 번호입니다.")
+            continue
+
+        return prompt_number
 
 
 def show_detail():
     """선택한 프롬프트의 전체 정보를 출력한다."""
     print("\n=== 프롬프트 상세 보기 ===")
 
+    if not prompts:
+        print("저장된 프롬프트가 없습니다.")
+        return
+
     show_list()
-    prompt_number = get_prompt_number("\n번호 입력: ")
+    prompt_number = get_prompt_number("\n번호 입력")
 
     if prompt_number is None:
         return
@@ -271,8 +288,12 @@ def toggle_favorite():
     """선택한 프롬프트의 즐겨찾기 상태를 변경한다."""
     print("\n=== 즐겨찾기 관리 ===")
 
+    if not prompts:
+        print("저장된 프롬프트가 없습니다.")
+        return
+
     show_list()
-    prompt_number = get_prompt_number("\n프롬프트 번호 입력: ")
+    prompt_number = get_prompt_number("\n프롬프트 번호 입력")
 
     if prompt_number is None:
         return
@@ -340,4 +361,7 @@ def run_program():
 
 
 if __name__ == "__main__":
-    run_program()
+    try:
+        run_program()
+    except (KeyboardInterrupt, EOFError):
+        print("\n프로그램을 안전하게 종료합니다.")
