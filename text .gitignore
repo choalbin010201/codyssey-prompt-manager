@@ -1,0 +1,14 @@
+# Python 캐시 파일
+__pycache__/
+*.py[cod]
+
+# 가상환경
+.venv/
+venv/
+env/
+
+# macOS
+.DS_Store
+
+# VSCode 개인 설정
+.vscode/
